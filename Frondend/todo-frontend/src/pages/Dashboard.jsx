@@ -8,6 +8,9 @@ function Dashboard() {
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("");
     const [sort, setSort] = useState("");
+    const [page, setPage]=useState(1);
+
+    const tasksPerPage = 5;
    
 
     const fetchTasks = async (
@@ -94,6 +97,12 @@ function Dashboard() {
     useEffect(() => {
         fetchTasks();
     }, []);
+
+    const totalPages = Math.ceil(tasks.length/tasksPerPage);
+    const lastIndex = page * tasksPerPage;
+    const firstIndex = lastIndex - tasksPerPage;
+
+    const currentTasks = tasks.slice(firstIndex,lastIndex)
 
     return (
         <div className="min-h-screen bg-slate-100 p-6">
@@ -190,7 +199,7 @@ function Dashboard() {
                           />
                       </div>
 
-                      {/* FILTER */}
+                    {/* FILTER */}
                       <div>
                           <label className="block font-medium mb-2">
                               Filter by Status
@@ -228,83 +237,122 @@ function Dashboard() {
                   </div>
 
 
+                
                 {!loading && !error && (
-                    <div className="bg-white rounded-xl shadow overflow-x-auto">
+                        <>
+                            {/* TASK TABLE */}
+                            <div className="bg-white rounded-xl shadow overflow-x-auto">
 
-                        <table className="w-full text-left">
+                                <table className="w-full text-left">
 
-                            <thead className="bg-slate-200">
-                                <tr>
-                                    <th className="p-4">Task Name</th>
-                                    <th className="p-4">Description</th>
-                                    <th className="p-4">Status</th>
-                                    <th className="p-4">Actions</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {tasks.length > 0 ? (
-                                    tasks.map((task) => (
-                                        <tr
-                                            key={task._id}
-                                            className="border-t"
-                                        >
-                                            <td className="p-4 font-medium">
-                                                {task.TaskName}
-                                            </td>
-
-                                            <td className="p-4">
-                                                {task.TaskDescription}
-                                            </td>
-
-                                            <td className="p-4">
-                                                <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm">
-                                                    {task.TaskStatus}
-                                                </span>
-                                            </td>
-                                            
-
-                                            {/* DELETE BUTTON */}
-                                            
-                                            <td className="p-4">
-                                                <div className="flex items-center gap-2">
-
-                                                    <Link
-                                                        to={`/tasks/edit/${task._id}`}
-                                                        className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm"
-                                                    >
-                                                        Edit
-                                                    </Link>
-
-                                                    <button
-                                                        onClick={() => handleDelete(task._id)}
-                                                        className="inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm"
-                                                    >
-                                                        Delete
-                                                    </button>
-
-                                                </div>
-                                            </td>
-
-
+                                    <thead className="bg-slate-200">
+                                        <tr>
+                                            <th className="p-4">Task Name</th>
+                                            <th className="p-4">Description</th>
+                                            <th className="p-4">Status</th>
+                                            <th className="p-4">Actions</th>
                                         </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td
-                                            colSpan="4"
-                                            className="p-8 text-center text-gray-500"
+                                    </thead>
+
+                                    <tbody>
+                                        {tasks.length > 0 ? (
+                                            currentTasks.map((task) => (
+                                                <tr
+                                                    key={task._id}
+                                                    className="border-t"
+                                                >
+                                                    <td className="p-4 font-medium">
+                                                        {task.TaskName}
+                                                    </td>
+
+                                                    <td className="p-4">
+                                                        {task.TaskDescription}
+                                                    </td>
+
+                                                    <td className="p-4">
+                                                        <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm">
+                                                            {task.TaskStatus}
+                                                        </span>
+                                                    </td>
+
+                                                    <td className="p-4">
+                                                        <div className="flex items-center gap-2">
+
+                                                            <Link
+                                                                to={`/tasks/edit/${task._id}`}
+                                                                className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm"
+                                                            >
+                                                                Edit
+                                                            </Link>
+
+                                                            <button
+                                                                onClick={() => handleDelete(task._id)}
+                                                                className="inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm"
+                                                            >
+                                                                Delete
+                                                            </button>
+
+                                                        </div>
+                                                    </td>
+
+                                                </tr>
+                                            ))
+                                        ) : (
+                                            <tr>
+                                                <td
+                                                    colSpan="4"
+                                                    className="p-8 text-center text-gray-500"
+                                                >
+                                                    No tasks found. Add your first task!
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            {/* PAGINATION */}
+                            {totalPages > 1 && (
+                                <div className="flex flex-wrap justify-center items-center gap-3 mt-6">
+
+                                    <button
+                                        onClick={() => setPage(prev => prev - 1)}
+                                        disabled={page === 1}
+                                        className="px-4 py-1 rounded-lg bg-blue-500 text-white font-medium hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                                    >
+                                        Previous
+                                    </button>
+
+                                    {Array.from({ length: totalPages }, (_, index) => (
+                                        <button
+                                            key={index + 1}
+                                            onClick={() => setPage(index + 1)}
+                                            className={`px-4 py-1 rounded-lg font-medium ${
+                                                page === index + 1
+                                                    ? "bg-blue-500 text-white"
+                                                    : "bg-white border border-gray-300 hover:bg-blue-50"
+                                            }`}
                                         >
-                                            No tasks found. Add your first task!
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
+                                            {index + 1}
+                                        </button>
+                                    ))}
 
-                        </table>
+                                    <button
+                                        onClick={() => setPage(prev => prev + 1)}
+                                        disabled={page === totalPages}
+                                        className="px-4 py-1 rounded-lg bg-blue-500 text-white font-medium hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                                    >
+                                        Next
+                                    </button>
 
-                    </div>
+                                </div>
+                            )}
+
+                        </>
                 )}
+
 
             </div>
 
