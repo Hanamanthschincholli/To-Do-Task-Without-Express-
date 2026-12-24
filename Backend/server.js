@@ -5,6 +5,7 @@ const { ObjectId } = require("mongodb");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 dotenv.config();
+const PORT = process.env.PORT || 3000;
 
 function validateTask(body){
     if(!body.TaskName || body.TaskName.length >100){
@@ -27,7 +28,7 @@ let server = http.createServer(async (req,res)=>{
     res.setHeader("Content-type", "application/json")
     
     // To Communicate with frontend to node(backend) by using CORS Method
-    res.setHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+    res.setHeader("Access-Control-Allow-Origin", process.env.FRONTEND_URL || "http://localhost:5173");
     res.setHeader("Access-Control-Allow-Methods","GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization");
 
@@ -594,6 +595,6 @@ let server = http.createServer(async (req,res)=>{
         }))   
     }    
 });
-server.listen(3000, ()=>{
-    console.log("we are running PORT on http://localhost:3000");
-})
+server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
