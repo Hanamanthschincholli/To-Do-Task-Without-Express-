@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
+import { API_URL } from "../config";
 function Dashboard() {
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -28,9 +28,7 @@ function Dashboard() {
                 order: sortValue || "newest"
             });
 
-            const response = await fetch(
-                `http://localhost:3000/tasks/advanced?${params}`
-            );
+            const response = await fetch(`${API_URL}/tasks/advanced?${query}`)
 
             const data = await response.json();
 
@@ -70,8 +68,7 @@ function Dashboard() {
         if (!confirmDelete) return;
 
         try {
-            const response = await fetch(
-                `http://localhost:3000/tasks/${id}`,
+            const response = await fetch(`${API_URL}/tasks/${id}`, 
                 {
                     method: "DELETE"
                 }

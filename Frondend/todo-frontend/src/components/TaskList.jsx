@@ -1,5 +1,6 @@
 import React,{useState, useEffect} from 'react'
 import AddTask from "../pages/AddTask"
+import { API_URL } from "../config";
 export const TaskList = () => {
     const [tasks, setTasks]= useState([]);
     const [loading, setLoading]=useState(true);
@@ -7,7 +8,7 @@ export const TaskList = () => {
 
     async function getAllTasks() {
         try {
-            let response = await fetch("http://localhost:3000/");
+            let response = await fetch(`${API_URL}`)
             
             if(!response.ok){
                 throw new Error("Failed to fetch tasks")

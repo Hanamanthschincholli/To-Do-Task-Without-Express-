@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { API_URL } from "../config";
 function AddTask() {
     const navigate = useNavigate();
 
@@ -29,7 +29,7 @@ function AddTask() {
         try {
             const token = localStorage.getItem("token");
 
-            const response = await fetch("http://localhost:3000/", {
+            const response = await fetch(`${API_URL}/`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

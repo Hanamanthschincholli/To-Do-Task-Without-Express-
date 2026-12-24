@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
+import { API_URL } from "../config";
 function EditTask() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -19,9 +19,7 @@ function EditTask() {
     useEffect(() => {
         const fetchTask = async () => {
             try {
-                const response = await fetch(
-                    `http://localhost:3000/tasks/${id}`
-                );
+                const response = await fetch(`${API_URL}/tasks/${id}`)
 
                 const data = await response.json();
 
@@ -59,8 +57,7 @@ function EditTask() {
         setError("");
 
         try {
-            const response = await fetch(
-                `http://localhost:3000/tasks/${id}`,
+            const response = await fetch(`${API_URL}/tasks/${id}`,
                 {
                     method: "PUT",
                     headers: {
