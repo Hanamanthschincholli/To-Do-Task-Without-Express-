@@ -30,28 +30,27 @@ let server = http.createServer(async (req,res)=>{
     // To Communicate with frontend to node(backend) by using CORS Method
     const allowedOrigins = [
         "http://localhost:5173",
-        process.env.FRONTEND_URL
-    ].filter(Boolean);
+        "https://to-do-task-without-express.vercel.app"
+    ];
 
     const origin = req.headers.origin;
 
     if (allowedOrigins.includes(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Access-Control-Allow-Origin", origin);
     }
 
     res.setHeader("Vary", "Origin");
-    res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    res.setHeader("Access-Control-Allow-Methods",
+        "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     );
-    res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
+    res.setHeader("Access-Control-Allow-Headers",
+        "Content-Type, Authorization"
     );
+    res.setHeader("Access-Control-Max-Age", "86400");
 
     if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    return res.end();
+        res.writeHead(204);
+        return res.end();
     }
 
     let db = await connectDB()
