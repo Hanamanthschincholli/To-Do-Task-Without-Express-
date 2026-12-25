@@ -1,11 +1,20 @@
-const { MongoClient}=require("mongodb");
-// let url = ""
+const { MongoClient } = require("mongodb");
 
-const client = new MongoClient(process.env.MONGO_URL || "mongodb://127.0.0.1:27017" )
-async function connectDB(){
-    await client.connect();
-    console.log("monogDb is Connected Successfully");
-    const db = client.db("text_db");
-    return db
+const mongoUrl = process.env.MONGO_URL;
+
+if (!mongoUrl) {
+    throw new Error("MONGO_URL environment variable is missing!");
 }
-module.exports={connectDB};
+
+const client = new MongoClient(mongoUrl);
+
+async function connectDB() {
+    await client.connect();
+
+    console.log("MongoDB Connected Successfully");
+
+    const db = client.db("text_db");
+    return db;
+}
+
+module.exports = { connectDB };
