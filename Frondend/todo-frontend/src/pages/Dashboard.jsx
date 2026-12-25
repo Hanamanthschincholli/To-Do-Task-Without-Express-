@@ -28,7 +28,11 @@ function Dashboard() {
                 order: sortValue || "newest"
             });
 
-            const response = await fetch(`${API_URL}/tasks/advanced?${query}`)
+            const response = await fetch(`${API_URL}/tasks/advanced?${params.toString()}`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
 
             const data = await response.json();
 
