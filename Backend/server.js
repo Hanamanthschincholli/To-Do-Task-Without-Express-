@@ -28,13 +28,30 @@ let server = http.createServer(async (req,res)=>{
     res.setHeader("Content-type", "application/json")
     
     // To Communicate with frontend to node(backend) by using CORS Method
-    res.setHeader("Access-Control-Allow-Origin", process.env.FRONTEND_URL || "http://localhost:5173");
-    res.setHeader("Access-Control-Allow-Methods","GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization");
+    const allowedOrigins = [
+        "http://localhost:5173",
+        process.env.FRONTEND_URL
+    ].filter(Boolean);
+
+    const origin = req.headers.origin;
+
+    if (allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    }
+
+    res.setHeader("Vary", "Origin");
+    res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    );
+    res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+    );
 
     if (req.method === "OPTIONS") {
-        res.writeHead(204);
-        return res.end();
+    res.writeHead(204);
+    return res.end();
     }
 
     let db = await connectDB()
