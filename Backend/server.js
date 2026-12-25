@@ -1,10 +1,12 @@
 let http = require("http");
 let dotenv = require("dotenv")
+dotenv.config();
 const {connectDB} = require("./db/dbconfig")
 const { ObjectId } = require("mongodb");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-dotenv.config();
+const authMiddleware = require("./authMiddleware");
+
 const PORT = process.env.PORT || 3000;
 
 function validateTask(body){
@@ -51,6 +53,20 @@ let server = http.createServer(async (req,res)=>{
     if (req.method === "OPTIONS") {
         res.writeHead(204);
         return res.end();
+    }
+    // Protect task routes
+    const isTaskRoute =
+        req.url === "/" ||
+        req.url.startsWith("/tasks/");
+
+    let userId = null;
+
+    if (isTaskRoute) {
+        userId = authMiddleware(req, res);
+
+        if (!userId) {
+            return;
+        }
     }
 
     let db = await connectDB()
@@ -195,7 +211,7 @@ let server = http.createServer(async (req,res)=>{
 
     // to get all tasks
     if(req.url=="/" && req.method=="GET"){
-        let data = await cObject.find().toArray()
+        let data = await cObject.find({UserId: new ObjectId(userId)}).toArray()
         console.log(data);
         res.end(JSON.stringify({
             message:"Data Fetched Successfully",
@@ -212,7 +228,10 @@ let server = http.createServer(async (req,res)=>{
             const status = url.searchParams.get("status") || "";
             const order = url.searchParams.get("order") || "newest";
 
-            let query = {};
+            // Filter tasks belonging to the logged-in user
+            let query = {
+                UserId: new ObjectId(userId)
+            };
 
             if (search.trim() !== "") {
                 query.TaskName = {
@@ -277,10 +296,8 @@ let server = http.createServer(async (req,res)=>{
             }
 
             let response = await cObject.find({
-                TaskName: {
-                    $regex: search,
-                    $options: "i"
-                }
+                UserId: new ObjectId(userId),
+                TaskName: { $regex: searchName, $options: "i" }
             }).toArray();
 
             res.end(JSON.stringify({
@@ -324,6 +341,7 @@ let server = http.createServer(async (req,res)=>{
             }
 
             let response = await cObject.find({
+                UserId: new ObjectId(userId),
                 TaskStatus: status
             }).toArray();
 
@@ -361,7 +379,7 @@ let server = http.createServer(async (req,res)=>{
 
             let sortOrder = order === "newest" ? -1 : 1;
 
-            let response = await cObject.find()
+            let response = await cObject.find({UserId: new ObjectId(userId)})
                 .sort({ _id: sortOrder })
                 .toArray();
 
@@ -392,8 +410,16 @@ let server = http.createServer(async (req,res)=>{
             }
 
             let response = await cObject.findOne({
-                _id: new ObjectId(id)
+                _id: new ObjectId(id),
+                UserId: new ObjectId(userId)
             });
+
+            if(!response){
+                res.statusCode = 404;
+                return res.end(JSON.stringify({
+                    message:"task not found"
+                }));
+            }
             res.end(JSON.stringify({
                 message: "Task Fetched Successfully!",
                 result: response
@@ -411,7 +437,7 @@ let server = http.createServer(async (req,res)=>{
 
     // POST Method
     else if(req.url=="/" && req.method=="POST"){
-        console.log("we are in POST method");
+        // console.log("we are in POST method");
         
         let body =""
         req.on("data", (chunk)=>{
@@ -429,7 +455,12 @@ let server = http.createServer(async (req,res)=>{
                     message:error
                 }))
             }
-            let response = await cObject.insertOne(body)
+            let response = await cObject.insertOne({
+                TaskName: body.TaskName,
+                TaskDescription: body.TaskDescription,
+                TaskStatus: body.TaskStatus,
+                UserId: new ObjectId(userId)
+            });
 
             res.end(JSON.stringify({
                 message:"Data Inserted Successfully!",
@@ -465,7 +496,9 @@ let server = http.createServer(async (req,res)=>{
                      }));
                 }
                 let response = await cObject.findOneAndUpdate(
-                    { _id: new ObjectId(id) },
+                    {   _id: new ObjectId(id),
+                        UserId: new ObjectId(userId)
+                    },
                     {
                         $set: {
                             TaskName: body.TaskName,
@@ -503,8 +536,15 @@ let server = http.createServer(async (req,res)=>{
             try {
                 let id = req.url.split("/")[2];
                 let response = await cObject.deleteOne({
-                    _id: new ObjectId(id)
+                    _id: new ObjectId(id),
+                    UserId: new ObjectId(userId)
                 });
+                if (response.deletedCount === 0) {
+                    res.statusCode = 404;
+                    return res.end(JSON.stringify({
+                        message: "Task not found"
+                    }));
+                }
                 res.end(JSON.stringify({
                     message: "Task Deleted Successfully!",
                     result: response
@@ -582,7 +622,9 @@ let server = http.createServer(async (req,res)=>{
                 // }
 
                 let response = await cObject.updateOne(
-                    { _id: new ObjectId(id) },
+                    { _id: new ObjectId(id),
+                        UserId: new ObjectId(userId)
+                     },
                     { $set: updateData }
                 );
 
