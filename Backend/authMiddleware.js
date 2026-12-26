@@ -23,6 +23,7 @@ function authMiddleware(req, res) {
         return decoded.userId;
 
     } catch (error) {
+        console.log("JWT Authentication Error:", error.message);
         res.writeHead(401);
         res.end(JSON.stringify({
             message: "Invalid or expired token"
