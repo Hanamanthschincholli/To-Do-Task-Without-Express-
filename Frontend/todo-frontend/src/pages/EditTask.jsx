@@ -15,22 +15,18 @@ function EditTask() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+   
     // Fetch existing task
     useEffect(() => {
         const fetchTask = async () => {
             try {
                 const token = localStorage.getItem("token");
 
-                console.log("EDIT FUNCTION CALLED");
-                console.log("Token exists:", !!token);
-
                 const response = await fetch(`${API_URL}/tasks/${id}`, {
-                    method: "PUT",
+                    method: "GET",
                     headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`
-                    },
-                    body: JSON.stringify(formData)
+                        Authorization: `Bearer ${token}`
+                    }
                 });
 
                 const data = await response.json();
@@ -62,6 +58,7 @@ function EditTask() {
         });
     };
 
+    
     // Update task
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -69,15 +66,16 @@ function EditTask() {
         setError("");
 
         try {
-            const response = await fetch(`${API_URL}/tasks/${id}`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(formData)
-                }
-            );
+            const token = localStorage.getItem("token");
+
+            const response = await fetch(`${API_URL}/tasks/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(formData)
+            });
 
             const data = await response.json();
 
