@@ -67,6 +67,12 @@ function EditTask() {
 
         try {
             const token = localStorage.getItem("token");
+            console.log("PUT URL:", `${API_URL}/tasks/${id}`);
+                console.log("PUT token exists:", !!token);
+                console.log("PUT headers:", {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                });
 
             const response = await fetch(`${API_URL}/tasks/${id}`, {
                 method: "PUT",
