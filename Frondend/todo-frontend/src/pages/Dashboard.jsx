@@ -72,11 +72,18 @@ function Dashboard() {
         if (!confirmDelete) return;
 
         try {
-            const response = await fetch(`${API_URL}/tasks/${id}`, 
-                {
-                    method: "DELETE"
+            const token = localStorage.getItem("token");
+
+            console.log("DELETE FUNCTION CALLED");
+            console.log("Token exists:", !!token);
+
+            const response = await fetch(`${API_URL}/tasks/${id}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
                 }
-            );
+            });
 
             const data = await response.json();
 
@@ -91,6 +98,7 @@ function Dashboard() {
             alert("Task deleted successfully!");
 
         } catch (error) {
+            console.error("Delete error:", error);
             alert(error.message);
         }
     };

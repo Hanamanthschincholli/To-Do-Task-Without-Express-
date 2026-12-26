@@ -19,7 +19,14 @@ function EditTask() {
     useEffect(() => {
         const fetchTask = async () => {
             try {
-                const response = await fetch(`${API_URL}/tasks/${id}`)
+                const response = await fetch(`${API_URL}/tasks/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    },
+                    body: JSON.stringify(formData)
+                });
 
                 const data = await response.json();
 
